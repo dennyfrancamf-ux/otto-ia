@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Otto i.a — Sistemas, sites e automações com IA</title>
+<meta name="description" content="Sistemas com inteligência artificial, sites profissionais e automações para o seu negócio vender e atender mais. Peça seu orçamento grátis.">
+<meta property="og:title" content="Otto i.a — 8 braços trabalhando pelo seu negócio">
+<meta property="og:description" content="Sistemas com IA, sites profissionais e automações.">
+<meta property="og:image" content="img/otto-512.png">
+<meta name="theme-color" content="#0B1026">
+<link rel="icon" href="img/otto.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{
+  --navy:#0B1026; --navy2:#141A38; --roxo:#8B5CF6; --roxo2:#7C3AED; --ciano:#22D3EE; --claro:#F4F7FB;
+  --txt:#C9CFEA; --mut:#7D86B5;
+  --g:'Space Grotesk',Arial,sans-serif; --i:Inter,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--navy);-webkit-text-size-adjust:100%}
+body{font-family:var(--i);color:var(--txt);background:var(--navy);overflow-x:hidden;line-height:1.5}
+a{color:inherit;text-decoration:none}
+img,svg{display:block}
+::selection{background:var(--roxo2);color:#fff}
+[hidden]{display:none!important}
+
+/* fundo: rede neural */
+#rede{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.grao{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+main,header,footer{position:relative;z-index:2}
+
+/* loader */
+#loader{position:fixed;inset:0;z-index:100;background:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .7s ease,visibility .7s}
+#loader.fora{opacity:0;visibility:hidden}
+#loader .barra{width:140px;height:3px;border-radius:3px;background:#1E2550;overflow:hidden}
+#loader .barra i{display:block;height:100%;width:40%;background:var(--ciano);border-radius:3px;animation:carrega 1s ease-in-out infinite}
+@keyframes carrega{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+
+/* nav */
+.nav{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:18px clamp(18px,4vw,48px);z-index:50;transition:background .4s}
+.nav.solida{background:rgba(11,16,38,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.marca{font:700 26px var(--g);letter-spacing:-.03em;color:#fff}
+.marca span{color:var(--roxo)}
+.btn{display:inline-flex;align-items:center;gap:10px;font:700 16px var(--g);padding:15px 26px;border-radius:999px;transition:transform .25s,background .25s,border-color .25s,color .25s;cursor:pointer;white-space:nowrap}
+.btn-roxo{background:var(--roxo2);color:#fff;box-shadow:0 10px 40px -10px rgba(124,58,237,.8)}
+.btn-roxo:hover{transform:translateY(-2px);background:var(--roxo)}
+.btn-linha{border:1.5px solid #2F3769;color:#fff}
+.btn-linha:hover{border-color:var(--ciano);color:var(--ciano)}
+.nav .btn{padding:11px 20px;font-size:14px}
+
+/* tipografia comum */
+.eyebrow{font:500 14px var(--g);letter-spacing:.18em;text-transform:uppercase;color:var(--ciano)}
+h1,h2,h3{font-family:var(--g);font-weight:700;color:#fff;letter-spacing:-.035em;line-height:.98}
+.sec{position:relative;padding:clamp(90px,14vh,160px) clamp(20px,6vw,90px)}
+
+/* Otto (SVG montado via JS) */
+.otto-svg{width:100%;height:100%;overflow:visible}
+.otto-svg .t path{transform-box:fill-box;transform-origin:50% 0;animation:onda 2.8s ease-in-out infinite alternate}
+.otto-svg .t:nth-child(2n) path{animation-duration:3.3s;animation-delay:-.8s}
+.otto-svg .t:nth-child(3n) path{animation-duration:2.5s;animation-delay:-1.6s}
+.otto-svg .corpo{animation:boia 4s ease-in-out infinite}
+.otto-svg .luz{animation:pisca 2.4s ease-in-out infinite}
+@keyframes onda{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}
+@keyframes boia{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes pisca{0%,100%{opacity:1}50%{opacity:.45}}
+.brilho{filter:drop-shadow(0 0 40px rgba(139,92,246,.45)) drop-shadow(0 0 110px rgba(124,58,237,.25))}
+
+/* HERO */
+.hero{position:relative;height:100vh;height:100svh;min-height:600px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:88px clamp(20px,6vw,90px) 36px}
+.hero-fundo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:700 clamp(180px,34vw,560px) var(--g);letter-spacing:-.06em;line-height:1;white-space:nowrap;
+  color:transparent;-webkit-text-stroke:1.5px rgba(139,92,246,.22);user-select:none}
+.hero-grid{position:relative;width:100%;max-width:1400px;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:20px}
+.hero h1{font-size:clamp(44px,min(6.8vw,10.5vh),116px);margin-top:16px}
+.hero h1 .l{display:block;overflow:hidden;padding-bottom:.06em}
+.hero h1 .l>span{display:inline-block}
+.hero h1 em{font-style:normal;color:var(--roxo)}
+.hero p.sub{font-size:clamp(17px,1.5vw,21px);max-width:520px;margin:clamp(14px,2.6vh,26px) 0 clamp(18px,3.4vh,34px)}
+.ctas{display:flex;gap:14px;flex-wrap:wrap}
+.hero-otto{width:min(40vw,600px,70vh);aspect-ratio:1;justify-self:center;will-change:transform}
+.dica-rolar{position:absolute;bottom:clamp(14px,3vh,30px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;font:500 12px var(--g);letter-spacing:.22em;text-transform:uppercase;color:#AEB6E0;cursor:pointer;z-index:3}
+.dica-rolar .mouse{width:26px;height:40px;border:2px solid rgba(34,211,238,.7);border-radius:14px;position:relative;box-shadow:0 0 18px rgba(34,211,238,.25)}
+.dica-rolar .mouse::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--ciano);animation:roda 1.6s ease-in-out infinite}
+.dica-rolar .setas{display:flex;flex-direction:column;align-items:center;margin-top:-4px}
+.dica-rolar .setas b{width:10px;height:10px;border-right:2px solid var(--ciano);border-bottom:2px solid var(--ciano);transform:rotate(45deg);margin-top:-3px;animation:seta 1.6s ease-in-out infinite;opacity:0}
+.dica-rolar .setas b:nth-child(2){animation-delay:.2s}
+@keyframes roda{0%{transform:translateY(0);opacity:1}70%{transform:translateY(12px);opacity:0}100%{opacity:0}}
+@keyframes seta{0%{opacity:0}40%{opacity:1}80%,100%{opacity:0}}
+@media (max-height:560px){.dica-rolar span{display:none}}
+@keyframes desce{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(0)}}
+
+/* MANIFESTO */
+.manifesto{min-height:80vh;display:flex;align-items:center;justify-content:center}
+.manifesto p{font:700 clamp(30px,4.6vw,72px) var(--g);letter-spacing:-.03em;line-height:1.12;max-width:1250px;color:#fff}
+.manifesto .w{opacity:.14}
+.manifesto .w.dest{color:var(--ciano)}
+
+/* ANATOMIA: 8 braços */
+.anatomia{position:relative;height:100vh;height:100svh;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:80px clamp(20px,6vw,90px) 40px;gap:30px}
+.anat-otto{width:min(46vw,640px);aspect-ratio:1;justify-self:center}
+.anat-copy h2{font-size:clamp(38px,5vw,76px);margin:16px 0 34px}
+.tarefas{position:relative;height:210px}
+.tarefa{position:absolute;inset:0;opacity:0;transform:translateY(-16px);transition:opacity .2s,transform .2s}
+.tarefa.on{opacity:1;transform:none;transition:opacity .45s .15s,transform .45s .15s}
+.tarefa b{display:block;font:700 15px var(--g);letter-spacing:.14em;color:var(--ciano);margin-bottom:10px}
+.tarefa h3{font-size:clamp(28px,3.2vw,46px);margin-bottom:12px}
+.tarefa p{font-size:clamp(16px,1.3vw,19px);max-width:470px}
+.pontos{display:flex;gap:8px;margin-top:10px}
+.pontos i{width:28px;height:4px;border-radius:4px;background:#232A57;transition:background .3s}
+.pontos i.on{background:var(--ciano)}
+
+/* FAIXAS de texto gigante */
+.faixas{padding:clamp(40px,8vh,90px) 0;overflow:hidden}
+.faixa{display:flex;white-space:nowrap;font:700 clamp(64px,11vw,180px) var(--g);letter-spacing:-.05em;line-height:1.05;will-change:transform}
+.faixa span{padding-right:.35em}
+.faixa.cheia{color:#fff}
+.faixa.cheia span:nth-child(2n){color:var(--roxo)}
+.faixa.vazada{color:transparent;-webkit-text-stroke:1.5px rgba(34,211,238,.5)}
+
+/* SERVIÇOS (rolagem horizontal) */
+.servicos{position:relative;height:100vh;height:100svh;overflow:hidden;display:flex;align-items:center}
+.trilho{display:flex;gap:clamp(18px,3vw,40px);padding:0 clamp(20px,6vw,90px);will-change:transform}
+.painel-intro{flex:0 0 min(520px,82vw);display:flex;flex-direction:column;justify-content:center}
+.painel-intro h2{font-size:clamp(44px,6vw,96px);margin:18px 0 22px}
+.card{flex:0 0 min(560px,82vw);height:min(640px,74vh);border-radius:32px;background:linear-gradient(160deg,#1A2150 0%,#10153A 60%);border:1px solid #232B5E;padding:clamp(26px,3vw,44px);display:flex;flex-direction:column;position:relative;overflow:hidden}
+.card::after{content:"";position:absolute;width:420px;height:420px;border-radius:50%;right:-160px;top:-160px;background:radial-gradient(rgba(139,92,246,.35),transparent 65%);pointer-events:none}
+.card .num{font:700 15px var(--g);letter-spacing:.14em;color:var(--ciano)}
+.card .ic{width:clamp(130px,18vh,200px);aspect-ratio:1.12;margin:18px 0 auto}
+.card h3{font-size:clamp(32px,3.4vw,52px);margin:20px 0 12px}
+.card p{font-size:17px;margin-bottom:16px}
+.card ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.card li{font:500 14px var(--g);padding:8px 14px;border-radius:999px;background:rgba(34,211,238,.08);color:#BFF3FB;border:1px solid rgba(34,211,238,.18)}
+
+/* PROCESSO */
+.processo .topo{max-width:1300px;margin:0 auto 70px}
+.processo h2{font-size:clamp(40px,5.6vw,90px);margin-top:16px}
+.passos{position:relative;max-width:1300px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+.passos .linha{position:absolute;top:34px;left:34px;right:34px;height:2px;background:#232A57}
+.passos .linha i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--roxo),var(--ciano));transform-origin:left;transform:scaleX(0)}
+.passo{position:relative}
+.passo .n{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;background:var(--navy);border:2px solid var(--roxo);font:700 24px var(--g);color:#fff;margin-bottom:28px}
+.passo h3{font-size:clamp(26px,2.4vw,36px);margin-bottom:12px}
+.passo p{font-size:17px;max-width:360px}
+
+/* CTA */
+.cta{min-height:calc(100vh - 150px);padding-top:110px;padding-bottom:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.cta .halo{position:absolute;left:50%;top:50%;width:900px;height:900px;margin:-450px 0 0 -450px;border-radius:50%;background:radial-gradient(rgba(124,58,237,.55),rgba(124,58,237,0) 62%);pointer-events:none}
+.cta-otto{position:relative;width:min(300px,60vw);aspect-ratio:1}
+.balao{position:absolute;top:2%;right:-14%;background:var(--ciano);color:var(--navy);font:700 clamp(22px,2.4vw,30px) var(--g);padding:10px 20px;border-radius:20px 20px 20px 4px}
+.cta h2{position:relative;font-size:clamp(48px,8vw,130px);margin:26px 0 18px}
+.cta h2 em{font-style:normal;color:var(--roxo)}
+.cta p{position:relative;font-size:clamp(17px,1.5vw,21px);max-width:560px;margin-bottom:34px}
+
+footer{padding:40px clamp(20px,6vw,90px) 100px;border-top:1px solid #1B2149;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;font-size:14px;color:var(--mut)}
+footer a:hover{color:var(--ciano)}
+
+.zap{position:fixed;right:18px;bottom:18px;z-index:60;width:58px;height:58px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .25s}
+.zap:hover{transform:scale(1.08)}
+
+/* celular */
+@media (max-width:860px){
+  .hero-grid{grid-template-columns:1fr;text-align:center;gap:0}
+  .hero-otto{width:min(52vw,250px,28vh);order:-1;margin:0 auto}
+  .hero p.sub{margin:18px auto 26px}
+  .ctas{justify-content:center;gap:10px;flex-wrap:nowrap}
+  .hero .ctas .btn{padding:13px 18px;font-size:15px}
+  .dica-rolar .mouse{display:none}
+  .dica-rolar{bottom:10px}
+  .anatomia{grid-template-columns:1fr;grid-template-rows:auto auto;align-content:center;padding-top:70px;text-align:center;gap:0}
+  .anat-otto{width:min(72vw,44vh)}
+  .anat-copy h2{margin:8px 0 16px;font-size:34px}
+  .tarefas{height:170px}
+  .tarefa p{margin:0 auto}
+  .pontos{justify-content:center}
+  .passos{grid-template-columns:1fr;gap:44px}
+  .passos .linha{display:none}
+  .balao{right:-6%}
+}
+
+/* POPUP de orçamento */
+.modal{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;visibility:hidden;opacity:0;transition:opacity .35s,visibility .35s}
+.modal.aberto{visibility:visible;opacity:1}
+.modal .fundo{position:absolute;inset:0;background:rgba(5,8,22,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.modal .caixa{position:relative;width:min(640px,100%);max-height:calc(100svh - 32px);overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(170deg,#18204C,#0E1335 70%);border:1px solid #2A3270;border-radius:28px;padding:clamp(22px,4vw,40px);box-shadow:0 30px 80px rgba(0,0,0,.5);transform:translateY(30px) scale(.97);transition:transform .45s cubic-bezier(.2,.9,.3,1.2)}
+.modal.aberto .caixa{transform:none}
+.modal .fechar{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:1px solid #2F3769;background:transparent;color:#fff;font-size:22px;cursor:pointer}
+.modal .fechar:hover{border-color:var(--ciano);color:var(--ciano)}
+.modal .cab{display:flex;gap:16px;align-items:center;margin-bottom:22px;padding-right:40px}
+.modal .cab .mini{width:64px;height:64px;flex:none}
+.modal h3{font-size:clamp(24px,3vw,32px);margin-bottom:4px}
+.modal .cab p{font-size:15px}
+.campo{margin-bottom:18px}
+.campo>label,.campo>.rot{display:block;font:700 14px var(--g);color:#fff;margin-bottom:8px;letter-spacing:.01em}
+.campo .opc{color:var(--mut);font-weight:500}
+.campo input[type=text],.campo input[type=tel],.campo input[type=email],.campo textarea{width:100%;font:16px var(--i);color:#fff;background:#0B1026;border:1.5px solid #2A3270;border-radius:14px;padding:14px 16px;outline:none;transition:border-color .2s}
+.campo textarea{min-height:90px;resize:vertical}
+.campo input:focus,.campo textarea:focus{border-color:var(--roxo)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative;cursor:pointer}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips span{display:inline-block;font:500 14px var(--g);padding:10px 15px;border-radius:999px;border:1.5px solid #2A3270;color:var(--txt);transition:all .2s;user-select:none}
+.chips label:hover span{border-color:#4B55A0}
+.chips input:checked+span{background:var(--roxo2);border-color:var(--roxo2);color:#fff}
+.chips input:focus-visible+span{outline:2px solid var(--ciano);outline-offset:2px}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media (max-width:560px){.duas{grid-template-columns:1fr}}
+.campo input.outro{margin-top:10px}
+.campo input.invalido{border-color:#F87171}
+.erro{display:none;color:#FCA5A5;font-size:14px;margin:-6px 0 14px}
+.erro.on{display:block}
+.modal .enviar{width:100%;justify-content:center;font-size:17px;padding:17px;border:0;margin-top:6px}
+.modal .nota{font-size:13px;color:var(--mut);text-align:center;margin-top:12px}
+.modal .ok{display:none;text-align:center;padding:20px 0}
+.modal.feito form{display:none}
+.modal.feito .ok{display:block}
+.modal .ok h3{margin:14px 0 10px}
+
+/* sem animação (fallback / acessibilidade) */
+.estatico .manifesto .w{opacity:1}
+.estatico .tarefas{height:auto}
+.estatico .tarefa{position:static;opacity:1;transform:none;margin-bottom:26px}
+.estatico .anatomia,.estatico .servicos{height:auto;overflow:visible;padding-top:100px;padding-bottom:100px}
+.estatico .trilho{flex-wrap:wrap}
+.estatico .pontos{display:none}
+.estatico .passos .linha i{transform:none}
+</style>
+</head>
+<body>
+
+<div id="loader" aria-hidden="true">
+  <div style="width:90px;height:90px" data-otto="1" data-view="loader"></div>
+  <div class="barra"><i></i></div>
+</div>
+
+<canvas id="rede" aria-hidden="true"></canvas>
+<div class="grao" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <a href="#topo" class="marca" aria-label="Otto i.a">otto<span>i.a</span></a>
+  <button type="button" class="btn btn-roxo js-orcamento" style="border:0">Orçamento grátis</button>
+</header>
+
+<main id="topo">
+
+  <!-- 1. HERO -->
+  <section class="hero" id="hero">
+    <div class="hero-fundo" aria-hidden="true">OTTO</div>
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow js-in">Sistemas · Sites · Automações com IA</p>
+        <h1>
+          <span class="l"><span>8 braços</span></span>
+          <span class="l"><span>trabalhando pelo</span></span>
+          <span class="l"><span><em>seu negócio.</em></span></span>
+        </h1>
+        <p class="sub js-in">Inteligência artificial que atende, vende e organiza por você — feita sob medida, sem complicação.</p>
+        <div class="ctas js-in">
+          <button type="button" class="btn btn-roxo js-orcamento" style="border:0">Pedir orçamento grátis</button>
+          <a href="#servicos" class="btn btn-linha">Ver serviços</a>
+        </div>
+      </div>
+      <div class="hero-otto brilho" data-otto="1"></div>
+    </div>
+    <a href="#bracos" class="dica-rolar" aria-label="Role para explorar"><span>Role para explorar</span><div class="mouse"></div><div class="setas"><b></b><b></b></div></a>
+  </section>
+
+  <!-- 2. MANIFESTO -->
+  <section class="sec manifesto">
+    <p id="manifesto">Enquanto você atende um cliente, outros estão esperando. Enquanto você dorme, ninguém responde. O Otto coloca a *inteligência *artificial para trabalhar no seu negócio — *o *dia *todo.</p>
+  </section>
+
+  <!-- 3. ANATOMIA -->
+  <section class="anatomia" id="bracos">
+    <div class="anat-otto brilho" data-otto="1" data-view="aberto"></div>
+    <div class="anat-copy">
+      <p class="eyebrow">Um braço para cada tarefa</p>
+      <h2>O que a IA faz<br>por você</h2>
+      <div class="tarefas" id="tarefas"></div>
+      <div class="pontos" id="pontos"></div>
+    </div>
+  </section>
+
+  <!-- 4. FAIXAS -->
+  <section class="faixas" aria-hidden="true">
+    <div class="faixa cheia" id="faixa1"><span>Sistemas</span><span>Sites</span><span>Automações</span><span>IA</span><span>Sistemas</span><span>Sites</span><span>Automações</span><span>IA</span></div>
+    <div class="faixa vazada" id="faixa2"><span>Atende</span><span>Vende</span><span>Organiza</span><span>Agenda</span><span>Atende</span><span>Vende</span><span>Organiza</span><span>Agenda</span></div>
+  </section>
+
+  <!-- 5. SERVIÇOS -->
+  <section class="servicos" id="servicos">
+    <div class="trilho" id="trilho">
+      <div class="painel-intro">
+        <p class="eyebrow">Serviços</p>
+        <h2>Feito sob medida pro seu negócio.</h2>
+        <p style="font-size:18px;max-width:440px">Escolha por onde começar. O Otto monta, configura e entrega funcionando.</p>
+      </div>
+      <article class="card">
+        <span class="num">01</span>
+        <div class="ic" data-otto="1" data-prop="sistemas"></div>
+        <h3>Sistemas com IA</h3>
+        <p>Ferramentas inteligentes que trabalham sozinhas: atendem, respondem e organizam a rotina.</p>
+        <ul><li>Atendimento automático</li><li>Agendamentos</li><li>Clientes e pedidos</li></ul>
+      </article>
+      <article class="card">
+        <span class="num">02</span>
+        <div class="ic" data-otto="1" data-prop="sites"></div>
+        <h3>Sites profissionais</h3>
+        <p>Sites e landing pages rápidos, bonitos e feitos para transformar visitante em cliente.</p>
+        <ul><li>Landing pages</li><li>Site institucional</li><li>Link da bio</li></ul>
+      </article>
+      <article class="card">
+        <span class="num">03</span>
+        <div class="ic" data-otto="1" data-prop="dicas"></div>
+        <h3>Automações</h3>
+        <p>Tarefas repetitivas rodando no automático, para você focar no que importa.</p>
+        <ul><li>Mensagens automáticas</li><li>Planilhas e relatórios</li><li>Integrações</li></ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- 6. PROCESSO -->
+  <section class="sec processo" id="como">
+    <div class="topo">
+      <p class="eyebrow">Como funciona</p>
+      <h2>Simples assim.</h2>
+    </div>
+    <div class="passos" id="passos">
+      <div class="linha"><i></i></div>
+      <div class="passo"><div class="n">1</div><h3>Você conta</h3><p>Fale pelo WhatsApp o que o seu negócio precisa. O orçamento é grátis.</p></div>
+      <div class="passo"><div class="n">2</div><h3>O Otto cria</h3><p>Montamos a solução sob medida e mostramos tudo antes de entregar.</p></div>
+      <div class="passo"><div class="n">3</div><h3>Seu negócio roda</h3><p>Você recebe funcionando, com explicação de como usar.</p></div>
+    </div>
+  </section>
+
+  <!-- 7. CTA -->
+  <section class="sec cta" id="contato">
+    <div class="halo" id="halo"></div>
+    <div class="cta-otto brilho"><div style="width:100%;height:100%" data-otto="1"></div><span class="balao">oi!</span></div>
+    <h2>Deixa que o<br><em>Otto resolve.</em></h2>
+    <p>Conte o que você precisa e receba um orçamento sem compromisso.</p>
+    <button type="button" class="btn btn-roxo js-orcamento" style="font-size:18px;padding:18px 34px;border:0">Quero meu orçamento grátis →</button>
+  </section>
+</main>
+
+<footer>
+  <a href="#topo" class="marca" style="font-size:22px">otto<span>i.a</span></a>
+  <span>© <span id="ano"></span> Otto i.a · <a href="https://instagram.com/ottoi.a" target="_blank" rel="noopener">@ottoi.a</a></span>
+</footer>
+
+<a class="zap js-whatsapp" href="#contato" aria-label="Falar no WhatsApp">
+  <svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.6 11.6 0 0 0 4.4 3.9c1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.7-.3z"/></svg>
+</a>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo" data-lenis-prevent>
+  <div class="fundo" data-fechar></div>
+  <div class="caixa">
+    <button type="button" class="fechar" data-fechar aria-label="Fechar">×</button>
+    <form id="form-orc" novalidate>
+      <div class="cab">
+        <div class="mini" data-otto="1" data-view="loader"></div>
+        <div><h3 id="modal-titulo">Vamos montar seu orçamento</h3><p>Leva menos de 1 minuto. Com isso o Otto já chega na conversa sabendo do que você precisa.</p></div>
+      </div>
+
+      <div class="campo"><label for="f-nome">Seu nome</label><input type="text" id="f-nome" name="nome" autocomplete="name" placeholder="Como podemos te chamar?"></div>
+      <div class="erro" id="e-nome">Coloque seu nome para continuar.</div>
+
+      <div class="duas">
+        <div class="campo"><label for="f-whatsapp">WhatsApp</label><input type="tel" id="f-whatsapp" name="whatsapp" autocomplete="tel-national" inputmode="numeric" placeholder="(11) 99999-9999" maxlength="15"></div>
+        <div class="campo"><label for="f-email">E-mail</label><input type="email" id="f-email" name="email" autocomplete="email" inputmode="email" placeholder="voce@email.com"></div>
+      </div>
+      <div class="erro" id="e-whatsapp">Coloque um WhatsApp válido, com DDD.</div>
+      <div class="erro" id="e-email">Coloque um e-mail válido.</div>
+
+      <!-- anti-spam: robôs preenchem, pessoas não veem -->
+      <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label>Não preencha<input type="text" name="site_url" tabindex="-1" autocomplete="off"></label></div>
+
+      <div class="campo"><label for="f-negocio">Nome do seu negócio <span class="opc">(opcional)</span></label><input type="text" id="f-negocio" name="negocio" autocomplete="organization" placeholder="Ex.: Studio Bella, Pizzaria do Zé…"></div>
+
+      <div class="campo"><span class="rot">Qual o ramo?</span><div class="chips" data-grupo="ramo">
+        <label><input type="radio" name="ramo" value="Loja / comércio"><span>Loja / comércio</span></label>
+        <label><input type="radio" name="ramo" value="Prestação de serviços"><span>Serviços</span></label>
+        <label><input type="radio" name="ramo" value="Saúde / beleza / estética"><span>Saúde e beleza</span></label>
+        <label><input type="radio" name="ramo" value="Alimentação"><span>Alimentação</span></label>
+        <label><input type="radio" name="ramo" value="Educação / cursos"><span>Educação</span></label>
+        <label><input type="radio" name="ramo" value="Outro"><span>Outro</span></label>
+      </div>
+      <input type="text" id="f-ramo-outro" name="ramo_outro" class="outro" placeholder="Qual é o seu ramo?" hidden></div>
+      <div class="erro" id="e-ramo">Escreva qual é o seu ramo.</div>
+
+      <div class="campo"><span class="rot">O que você precisa? <span class="opc">(pode marcar mais de um)</span></span><div class="chips">
+        <label><input type="checkbox" name="servico" value="Sistema com IA"><span>Sistema com IA</span></label>
+        <label><input type="checkbox" name="servico" value="Site / landing page"><span>Site / landing page</span></label>
+        <label><input type="checkbox" name="servico" value="Automação"><span>Automação</span></label>
+        <label><input type="checkbox" name="servico" value="Marketing / Tráfego pago"><span>Marketing / Tráfego pago</span></label>
+        <label><input type="checkbox" name="servico" value="Ainda não sei"><span>Ainda não sei</span></label>
+      </div></div>
+      <div class="erro" id="e-servico">Marque pelo menos uma opção.</div>
+
+      <div class="campo"><span class="rot">Qual o principal objetivo?</span><div class="chips">
+        <label><input type="radio" name="objetivo" value="Vender mais"><span>Vender mais</span></label>
+        <label><input type="radio" name="objetivo" value="Atender clientes mais rápido"><span>Atender mais rápido</span></label>
+        <label><input type="radio" name="objetivo" value="Organizar a rotina"><span>Organizar a rotina</span></label>
+        <label><input type="radio" name="objetivo" value="Ter presença online"><span>Presença online</span></label>
+        <label><input type="radio" name="objetivo" value="Organizar processos internos"><span>Organizar processos internos</span></label>
+        <label><input type="radio" name="objetivo" value="Gerar autoridade para clientes"><span>Gerar autoridade</span></label>
+      </div></div>
+
+      <div class="campo"><span class="rot">Quanto pretende investir?</span><div class="chips">
+        <label><input type="radio" name="investimento" value="Até R$ 500"><span>Até R$ 500</span></label>
+        <label><input type="radio" name="investimento" value="R$ 500 a R$ 1.500"><span>R$ 500 – 1.500</span></label>
+        <label><input type="radio" name="investimento" value="R$ 1.500 a R$ 5.000"><span>R$ 1.500 – 5.000</span></label>
+        <label><input type="radio" name="investimento" value="Acima de R$ 5.000"><span>Acima de R$ 5.000</span></label>
+        <label><input type="radio" name="investimento" value="Prefiro conversar"><span>Prefiro conversar</span></label>
+      </div></div>
+
+      <div class="campo"><span class="rot">Para quando?</span><div class="chips">
+        <label><input type="radio" name="prazo" value="O quanto antes"><span>O quanto antes</span></label>
+        <label><input type="radio" name="prazo" value="Nos próximos 30 dias"><span>Próximos 30 dias</span></label>
+        <label><input type="radio" name="prazo" value="Em 2 a 3 meses"><span>Em 2–3 meses</span></label>
+        <label><input type="radio" name="prazo" value="Só pesquisando"><span>Só pesquisando</span></label>
+      </div></div>
+
+      <div class="campo"><label for="f-detalhes">Conte um pouco mais <span class="opc">(opcional)</span></label><textarea id="f-detalhes" name="detalhes" placeholder="Ex.: recebo muitas mensagens no WhatsApp e não consigo responder todo mundo…"></textarea></div>
+
+      <button type="submit" class="btn btn-roxo enviar" id="f-enviar">Enviar e falar com o Otto →</button>
+      <p class="nota" id="f-nota">Você será levado para o WhatsApp com suas respostas prontas.</p>
+    </form>
+    <div class="ok">
+      <div style="width:90px;height:90px;margin:0 auto" data-otto="1" data-view="loader"></div>
+      <h3 id="ok-titulo">Recebemos!</h3>
+      <p id="ok-texto"></p>
+      <a class="btn btn-linha" id="ok-botao" href="https://ig.me/m/ottoi.a" target="_blank" rel="noopener" style="margin-top:20px">Abrir o Direct</a>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+/* ===== CONFIGURAÇÃO — edite aqui ===== */
+const WHATSAPP = "";   // só números, com DDI e DDD. Ex.: "5511999999999"
+const MENSAGEM = "Oi, Otto! Vim pelo Instagram e quero um orçamento.";
+// Webhook do Make (cenário "Custom webhook"). Ex.: "https://hook.us2.make.com/abc123..."
+// Quando estiver preenchido, cada formulário enviado vai para o Make (e de lá para o BotConversa).
+const MAKE_WEBHOOK = "https://hook.us2.make.com/z9ea69727xcspek08x5in4gjnevp9sdl";
+/* ===================================== */
+
+const DIRECT = "https://ig.me/m/ottoi.a";
+
+// Botão flutuante: WhatsApp direto (só aparece quando houver número)
+if (WHATSAPP) {
+  const z = document.querySelector(".zap");
+  z.href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(MENSAGEM); z.target = "_blank"; z.rel = "noopener";
+} else {
+  document.querySelector(".zap").style.display = "none";
+  document.getElementById("f-nota").textContent = "Suas respostas serão copiadas e você será levado ao nosso Direct do Instagram.";
+}
+if (MAKE_WEBHOOK) document.getElementById("f-nota").textContent = "O Otto vai te chamar no WhatsApp informado. Seus dados não são compartilhados.";
+
+/* ---------- Popup de orçamento (qualificador) ---------- */
+const modal = document.getElementById("modal");
+const form = document.getElementById("form-orc");
+let ultimoFoco = null;
+function abrirModal() {
+  ultimoFoco = document.activeElement;
+  modal.classList.remove("feito");
+  modal.classList.add("aberto");
+  document.documentElement.style.overflow = "hidden";
+  if (window.lenis) window.lenis.stop();
+  setTimeout(() => document.getElementById("f-nome").focus({ preventScroll: true }), 350);
+}
+function fecharModal() {
+  modal.classList.remove("aberto");
+  document.documentElement.style.overflow = "";
+  if (window.lenis) window.lenis.start();
+  if (ultimoFoco) ultimoFoco.focus({ preventScroll: true });
+}
+document.querySelectorAll(".js-orcamento").forEach((b) => b.addEventListener("click", abrirModal));
+modal.querySelectorAll("[data-fechar]").forEach((b) => b.addEventListener("click", fecharModal));
+addEventListener("keydown", (e) => { if (e.key === "Escape" && modal.classList.contains("aberto")) fecharModal(); });
+
+const valor = (n) => (form.querySelector(`[name="${n}"]:checked`) || {}).value || "";
+const $ = (id) => document.getElementById(id);
+
+// Máscara do WhatsApp: (11) 99999-9999
+const tel = $("f-whatsapp");
+tel.addEventListener("input", () => {
+  let d = tel.value.replace(/\D/g, "").slice(0, 11);
+  if (d.length > 6) tel.value = `(${d.slice(0, 2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}`;
+  else if (d.length > 2) tel.value = `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  else tel.value = d;
+});
+
+// Ramo "Outro" mostra o campo de texto
+const ramoOutro = $("f-ramo-outro");
+form.querySelectorAll('[name="ramo"]').forEach((r) => r.addEventListener("change", () => {
+  ramoOutro.hidden = valor("ramo") !== "Outro";
+  if (!ramoOutro.hidden) ramoOutro.focus();
+  else $("e-ramo").classList.remove("on");
+}));
+
+// UTMs (ex.: link da bio com ?utm_source=instagram&utm_medium=bio)
+const UTM = Object.fromEntries(["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"]
+  .map((k) => [k, new URLSearchParams(location.search).get(k) || ""]));
+
+// Temperatura do lead: quente / morno / frio (ajuda a priorizar no BotConversa)
+function temperatura(inv, prazo) {
+  let p = { "Acima de R$ 5.000": 3, "R$ 1.500 a R$ 5.000": 3, "R$ 500 a R$ 1.500": 2, "Prefiro conversar": 1, "Até R$ 500": 1 }[inv] || 0;
+  p += { "O quanto antes": 3, "Nos próximos 30 dias": 2, "Em 2 a 3 meses": 1, "Só pesquisando": 0 }[prazo] || 0;
+  return p >= 5 ? "quente" : p >= 3 ? "morno" : "frio";
+}
+
+function erro(id, cond, campo) {
+  $(id).classList.toggle("on", cond);
+  if (campo) campo.classList.toggle("invalido", cond);
+  return cond;
+}
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (form.site_url.value) return; // robô
+
+  const nome = form.nome.value.trim();
+  const zap = tel.value.replace(/\D/g, "");
+  const email = form.email.value.trim();
+  const servicos = [...form.querySelectorAll('[name="servico"]:checked')].map((i) => i.value);
+  const ramo = valor("ramo") === "Outro" ? ramoOutro.value.trim() : valor("ramo");
+
+  const falhas = [
+    erro("e-nome", !nome, form.nome) && form.nome,
+    erro("e-whatsapp", zap.length < 10 || zap.length > 11, tel) && tel,
+    erro("e-email", !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email), form.email) && form.email,
+    erro("e-ramo", valor("ramo") === "Outro" && !ramo, ramoOutro) && ramoOutro,
+    erro("e-servico", !servicos.length) && $("e-servico"),
+  ].filter(Boolean);
+  if (falhas.length) { falhas[0].focus ? falhas[0].focus() : 0; falhas[0].scrollIntoView({ block: "center", behavior: "smooth" }); return; }
+
+  const dados = {
+    nome,
+    primeiro_nome: nome.split(/\s+/)[0],
+    whatsapp: "55" + zap,                    // formato internacional: 5511999999999
+    whatsapp_formatado: tel.value,
+    email,
+    negocio: form.negocio.value.trim(),
+    ramo,
+    servicos: servicos.join(", "),
+    objetivo: valor("objetivo"),
+    investimento: valor("investimento"),
+    prazo: valor("prazo"),
+    detalhes: form.detalhes.value.trim(),
+    temperatura: temperatura(valor("investimento"), valor("prazo")),
+    origem: location.origin + location.pathname,
+    ...UTM,
+    data: new Date().toISOString(),
+  };
+
+  const linhas = [
+    `Oi, Otto! Quero um orçamento 🐙`, ``,
+    `*Nome:* ${dados.nome}`,
+    dados.negocio && `*Negócio:* ${dados.negocio}`,
+    dados.ramo && `*Ramo:* ${dados.ramo}`,
+    `*Preciso de:* ${dados.servicos}`,
+    dados.objetivo && `*Objetivo:* ${dados.objetivo}`,
+    dados.investimento && `*Investimento:* ${dados.investimento}`,
+    dados.prazo && `*Prazo:* ${dados.prazo}`,
+    dados.detalhes && `*Detalhes:* ${dados.detalhes}`,
+  ];
+  dados.mensagem = linhas.filter((l, i) => l || i === 1).join("\n");
+
+  const okTitulo = $("ok-titulo"), okTexto = $("ok-texto"), okBotao = $("ok-botao");
+
+  if (MAKE_WEBHOOK) {
+    // envia como formulário simples (o Make entende cada campo separado; não precisa de CORS)
+    fetch(MAKE_WEBHOOK, { method: "POST", mode: "no-cors", keepalive: true, body: new URLSearchParams(dados) }).catch(() => {});
+    okTitulo.textContent = `Recebemos, ${dados.primeiro_nome}!`;
+    okTexto.innerHTML = `Em instantes o Otto vai te chamar no WhatsApp <b style="color:#fff">${dados.whatsapp_formatado}</b>.`;
+    if (WHATSAPP) { okBotao.href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(dados.mensagem); okBotao.textContent = "Falar agora no WhatsApp"; }
+    else okBotao.hidden = true;
+    modal.classList.add("feito");
+    if (window.gtag) gtag("event", "generate_lead");      // se você instalar Google Analytics
+    if (window.fbq) fbq("track", "Lead");                  // se você instalar o Pixel da Meta
+  } else if (WHATSAPP) {
+    window.open("https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(dados.mensagem), "_blank", "noopener");
+    fecharModal();
+  } else {
+    try { await navigator.clipboard.writeText(dados.mensagem); } catch (_) { /* sem permissão: segue */ }
+    window.open(DIRECT, "_blank", "noopener");
+    okTitulo.textContent = "Suas respostas foram copiadas!";
+    okTexto.innerHTML = `Abrimos o Direct do <b style="color:#fff">@ottoi.a</b>. É só <b style="color:#fff">colar</b> a mensagem e enviar.`;
+    okBotao.textContent = "Abrir o Direct de novo"; okBotao.hidden = false;
+    modal.classList.add("feito");
+  }
+});
+document.getElementById("ano").textContent = new Date().getFullYear();
+
+/* ---------- Otto em SVG, com partes separadas para animar ---------- */
+const C = { navy: "#0B1026", roxo: "#8B5CF6", ciano: "#22D3EE" };
+const TENT = [
+  "M66 98 C48 112 28 118 30 140 C31 152 46 154 46 144",
+  "M76 104 C66 126 50 138 56 160 C60 172 74 170 72 160",
+  "M86 108 C82 134 72 150 80 170 C84 180 96 178 94 168",
+  "M95 110 C95 140 90 160 96 180 C99 188 108 186 106 178",
+];
+const PROPS = {
+  sistemas: `<circle cx="146" cy="66" r="16" fill="none" stroke="${C.ciano}" stroke-width="9" stroke-dasharray="6.28 6.28"/><circle cx="146" cy="66" r="11" fill="${C.navy}" stroke="${C.ciano}" stroke-width="5"/>`,
+  sites: `<rect x="124" y="50" width="44" height="34" rx="5" fill="${C.navy}" stroke="${C.ciano}" stroke-width="4"/><line x1="124" y1="60" x2="168" y2="60" stroke="${C.ciano}" stroke-width="4"/><circle cx="131" cy="55" r="1.8" fill="${C.ciano}"/><circle cx="137" cy="55" r="1.8" fill="${C.ciano}"/><line x1="131" y1="68" x2="160" y2="68" stroke="${C.ciano}" stroke-width="3" stroke-linecap="round"/><line x1="131" y1="76" x2="150" y2="76" stroke="${C.ciano}" stroke-width="3" stroke-linecap="round"/>`,
+  dicas: `<circle cx="146" cy="62" r="12" fill="${C.ciano}"/><rect x="140" y="72" width="12" height="9" rx="2.5" fill="${C.ciano}"/><g stroke="${C.ciano}" stroke-width="3" stroke-linecap="round"><line x1="146" y1="42" x2="146" y2="38"/><line x1="128" y1="50" x2="125" y2="47"/><line x1="164" y1="50" x2="167" y2="47"/><line x1="124" y1="64" x2="120" y2="64"/><line x1="168" y1="64" x2="172" y2="64"/></g>`,
+};
+function ottoSVG(view, prop) {
+  // tentáculos: 0-3 à esquerda, 4-7 espelhados à direita (de fora para dentro)
+  const t = [];
+  TENT.forEach((d, i) => t.push(`<g class="t"><path d="${d}"/></g>`));
+  TENT.forEach((d) => t.push(`<g class="t"><g transform="translate(200 0) scale(-1 1)"><path d="${d}"/></g></g>`));
+  // os objetos foram desenhados no espaço do mascote reduzido (translate 26 40, escala .62)
+  const p = prop ? `<g class="prop" transform="scale(1.613) translate(-26 -40)">${PROPS[prop]}</g>` : "";
+  const vb = { aberto: "-10 0 220 220", loader: "20 26 160 172" }[view] || (prop ? "16 -6 226 202" : "16 22 168 176");
+  return `<svg class="otto-svg" viewBox="${vb}" aria-hidden="true">
+    <g class="tent" fill="none" stroke-width="10" stroke-linecap="round" style="stroke:${C.roxo}">${t.join("")}</g>
+    <g class="corpo">
+      <g class="antena"><line x1="100" y1="62" x2="100" y2="46" stroke="${C.roxo}" stroke-width="6" stroke-linecap="round"/><circle class="luz" cx="100" cy="40" r="7" fill="${C.ciano}"/></g>
+      <path d="M56 104 C56 48 144 48 144 104 C144 116 56 116 56 104 Z" fill="${C.roxo}"/>
+      <circle cx="82" cy="84" r="12" fill="#fff"/><circle cx="118" cy="84" r="12" fill="#fff"/>
+      <g class="pupilas"><circle cx="84" cy="86" r="6" fill="${C.navy}"/><circle cx="120" cy="86" r="6" fill="${C.navy}"/>
+      <circle cx="86" cy="83" r="2" fill="#fff"/><circle cx="122" cy="83" r="2" fill="#fff"/></g>
+      <path d="M92 99 Q100 106 108 99" fill="none" stroke="${C.navy}" stroke-width="3.5" stroke-linecap="round"/>
+    </g>${p}</svg>`;
+}
+document.querySelectorAll("[data-otto]").forEach((el) => { el.innerHTML = ottoSVG(el.dataset.view, el.dataset.prop); });
+
+/* ---------- 8 tarefas ---------- */
+const TAREFAS = [
+  ["Atende no WhatsApp", "Responde seus clientes na hora, a qualquer horário."],
+  ["Tira dúvidas", "Explica preços, horários e serviços sem você parar o que está fazendo."],
+  ["Agenda horários", "Marca, confirma e lembra os clientes dos compromissos."],
+  ["Faz follow-up", "Volta a falar com quem pediu orçamento e não fechou."],
+  ["Organiza pedidos", "Clientes, pedidos e pagamentos num lugar só."],
+  ["Mostra seu trabalho", "Um site profissional que apresenta o seu negócio 24h."],
+  ["Gera relatórios", "Números do seu negócio em planilhas e resumos automáticos."],
+  ["Conecta tudo", "Integra as ferramentas que você já usa."],
+];
+document.getElementById("tarefas").innerHTML = TAREFAS.map(([h, p], i) =>
+  `<div class="tarefa${i === 0 ? " on" : ""}"><b>BRAÇO ${String(i + 1).padStart(2, "0")} / 08</b><h3>${h}</h3><p>${p}</p></div>`).join("");
+document.getElementById("pontos").innerHTML = TAREFAS.map((_, i) => `<i${i === 0 ? ' class="on"' : ""}></i>`).join("");
+
+/* ---------- Manifesto: separa palavras (*palavra = destaque) ---------- */
+const man = document.getElementById("manifesto");
+man.innerHTML = man.textContent.trim().split(/\s+/).map((w) =>
+  w.startsWith("*") ? `<span class="w dest">${w.slice(1)}</span>` : `<span class="w">${w}</span>`).join(" ");
+
+/* ---------- Fundo: rede neural ---------- */
+(function rede() {
+  const cv = document.getElementById("rede"), ctx = cv.getContext("2d");
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let W, H, pts = [], sy = 0;
+  function tam() {
+    W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr;
+    const n = innerWidth < 760 ? 34 : 70;
+    pts = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H,
+      vx: (Math.random() - .5) * .25 * dpr, vy: (Math.random() - .5) * .25 * dpr, z: Math.random() * .8 + .2 }));
+  }
+  addEventListener("resize", tam); tam();
+  addEventListener("scroll", () => { sy = window.scrollY; }, { passive: true });
+  const L = 150 * dpr;
+  (function quadro() {
+    ctx.clearRect(0, 0, W, H);
+    const off = sy * .15 * dpr;
+    for (const p of pts) {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > W) p.vx *= -1;
+      if (p.y < 0 || p.y > H) p.vy *= -1;
+      p.py = ((p.y - off * p.z) % H + H) % H;
+    }
+    ctx.lineWidth = dpr * .8;
+    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+      const a = pts[i], b = pts[j], d = Math.hypot(a.x - b.x, a.py - b.py);
+      if (d < L) { ctx.strokeStyle = `rgba(34,211,238,${(1 - d / L) * .16})`;
+        ctx.beginPath(); ctx.moveTo(a.x, a.py); ctx.lineTo(b.x, b.py); ctx.stroke(); }
+    }
+    for (const p of pts) { ctx.fillStyle = `rgba(34,211,238,${.25 + p.z * .45})`;
+      ctx.beginPath(); ctx.arc(p.x, p.py, (1 + p.z * 1.6) * dpr, 0, 7); ctx.fill(); }
+    requestAnimationFrame(quadro);
+  })();
+})();
+
+/* ---------- Nav sólida ao rolar ---------- */
+const nav = document.getElementById("nav");
+addEventListener("scroll", () => nav.classList.toggle("solida", window.scrollY > 40), { passive: true });
+
+/* ---------- Animações cinematográficas ---------- */
+const semMovimento = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const tirarLoader = () => document.getElementById("loader").classList.add("fora");
+
+if (!window.gsap || !window.ScrollTrigger || semMovimento) {
+  document.documentElement.classList.add("estatico");
+  tirarLoader();
+} else {
+  gsap.registerPlugin(ScrollTrigger);
+  const celular = () => innerWidth <= 860;
+
+  // rolagem suave (só no computador)
+  if (window.Lenis && !matchMedia("(pointer: coarse)").matches) {
+    const lenis = window.lenis = new Lenis({ lerp: 0.09 });
+    lenis.on("scroll", ScrollTrigger.update);
+    gsap.ticker.add((t) => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
+    document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener("click", (e) => {
+      const alvo = a.getAttribute("href");
+      if (alvo.length > 1 && !a.target && document.querySelector(alvo)) { e.preventDefault(); lenis.scrollTo(alvo); }
+    }));
+  }
+
+  // entrada do hero
+  let entrou = false;
+  const entrada = () => {
+    if (entrou) return; entrou = true;
+    tirarLoader();
+    gsap.timeline({ defaults: { ease: "power4.out" } })
+      .from(".hero h1 .l>span", { yPercent: 110, duration: 1.2, stagger: .1 }, .2)
+      .from(".hero .js-in", { y: 30, opacity: 0, duration: 1, stagger: .12 }, .5)
+      .from(".hero-otto svg", { y: 120, scale: .6, opacity: 0, duration: 1.6, ease: "elastic.out(1,.6)" }, .3)
+      .from(".hero-fundo", { opacity: 0, duration: 2 }, 0);
+  };
+  if (document.readyState === "complete") setTimeout(entrada, 300);
+  else addEventListener("load", () => setTimeout(entrada, 300));
+  setTimeout(entrada, 4000); // garantia se alguma fonte demorar
+
+  // olhos seguem o mouse / o dedo
+  addEventListener("pointermove", (e) => {
+    const dx = (e.clientX / innerWidth - .5) * 5, dy = (e.clientY / innerHeight - .5) * 5;
+    gsap.to(".pupilas", { x: dx, y: dy, duration: .6, ease: "power2.out" });
+  });
+
+  // 1) HERO: Otto avança em direção à câmera, o texto vai embora
+  gsap.timeline({ scrollTrigger: { trigger: "#hero", start: "top top", end: "+=120%", scrub: 1, pin: true, invalidateOnRefresh: true } })
+    .to(".hero-copy", { y: -120, opacity: 0, ease: "none" }, 0)
+    .to(".hero-fundo", { scale: 1.6, opacity: 0, ease: "none" }, 0)
+    .to(".hero-otto", { scale: () => celular() ? 2.2 : 2.6, x: () => celular() ? 0 : -innerWidth * .2,
+      y: () => celular() ? innerHeight * .12 : 0, rotation: -8, ease: "power1.in" }, 0)
+    .to(".hero-otto", { opacity: 0, duration: .25 }, .78)
+    .to(".dica-rolar", { opacity: 0, duration: .1 }, 0);
+
+  // 2) MANIFESTO: palavras acendem
+  gsap.to("#manifesto .w", { opacity: 1, stagger: .1, ease: "none",
+    scrollTrigger: { trigger: ".manifesto", start: "top 85%", end: "bottom 65%", scrub: true } });
+
+  // 3) ANATOMIA: os 8 braços se abrem, um por tarefa
+  const tents = gsap.utils.toArray("#bracos .t");
+  const paths = gsap.utils.toArray("#bracos .t path");
+  const itens = gsap.utils.toArray("#bracos .tarefa");
+  const pts = gsap.utils.toArray("#pontos i");
+  const ordem = [0, 4, 1, 5, 2, 6, 3, 7]; // alterna lados, de fora para dentro
+  let atual = 0;
+  const mostra = (k) => {
+    if (k === atual) return; atual = k;
+    itens.forEach((el, i) => el.classList.toggle("on", i === k));
+    pts.forEach((el, i) => el.classList.toggle("on", i <= k));
+  };
+  const INI = .8, PASSO = .5;
+  const tlA = gsap.timeline({ scrollTrigger: { trigger: "#bracos", start: "top top", end: "+=400%", scrub: 1, pin: true,
+    onUpdate: (st) => {
+      const t = st.progress * tlA.duration();
+      mostra(gsap.utils.clamp(0, 7, Math.floor((t - INI) / PASSO)));
+    } } });
+  tlA.from("#bracos .anat-otto", { scale: .7, opacity: 0, duration: .6 }, 0)
+     .from("#bracos .anat-copy", { y: 40, opacity: 0, duration: .5 }, .1)
+     .to("#bracos .corpo", { y: -14, duration: .6 }, .2);
+  tents.forEach((g, i) => {
+    const lado = i < 4 ? -1 : 1, k = i % 4; // k = 0 é o mais de fora
+    tlA.to(g, { x: lado * (22 - k * 4), y: 6 + k * 3, rotation: lado * (12 - k * 2.5), svgOrigin: "100 104", duration: .6 }, .2);
+  });
+  ordem.forEach((idx, n) => {
+    tlA.to(paths[idx], { stroke: C.ciano, duration: .12 }, INI + n * PASSO)
+       .to(paths[idx], { stroke: "#5B6BE0", duration: .2 }, INI + n * PASSO + .38);
+  });
+  tlA.to(paths, { stroke: C.ciano, duration: .3 }, INI + 8 * PASSO);
+
+  // 4) FAIXAS
+  const faixaST = { trigger: ".faixas", start: "top bottom", end: "bottom top", scrub: true };
+  gsap.fromTo("#faixa1", { xPercent: 0 }, { xPercent: -35, ease: "none", scrollTrigger: faixaST });
+  gsap.fromTo("#faixa2", { xPercent: -35 }, { xPercent: 0, ease: "none", scrollTrigger: { ...faixaST } });
+
+  // 5) SERVIÇOS: rolagem horizontal
+  const trilho = document.getElementById("trilho");
+  const dist = () => Math.max(0, trilho.scrollWidth - innerWidth);
+  gsap.to(trilho, { x: () => -dist(), ease: "none",
+    scrollTrigger: { trigger: "#servicos", start: "top top", end: () => "+=" + dist(), scrub: 1, pin: true, invalidateOnRefresh: true } });
+  gsap.utils.toArray(".card .ic").forEach((ic) => gsap.from(ic, { rotation: -20, scale: .6, ease: "none",
+    scrollTrigger: { trigger: "#servicos", start: "top top", end: () => "+=" + dist(), scrub: true, invalidateOnRefresh: true } }));
+
+  // 6) PROCESSO
+  gsap.to(".passos .linha i", { scaleX: 1, ease: "none", scrollTrigger: { trigger: "#passos", start: "top 75%", end: "bottom 60%", scrub: true } });
+  gsap.from(".passo", { y: 60, opacity: 0, stagger: .2, duration: 1, ease: "power3.out", scrollTrigger: { trigger: "#passos", start: "top 80%" } });
+  gsap.from(".processo .topo > *", { y: 50, opacity: 0, stagger: .1, duration: 1, ease: "power3.out", scrollTrigger: { trigger: ".processo", start: "top 75%" } });
+
+  // 7) CTA: halo cresce, Otto sobe
+  gsap.timeline({ scrollTrigger: { trigger: "#contato", start: "top 85%", end: "center center", scrub: 1 } })
+    .from("#halo", { scale: .2, opacity: 0, ease: "none" }, 0)
+    .from(".cta-otto", { y: 160, scale: .5, rotation: 15, ease: "none" }, 0)
+    .from(".cta h2, .cta p, .cta .btn", { y: 60, opacity: 0, stagger: .1, ease: "none" }, .2);
+  gsap.from(".balao", { scale: 0, transformOrigin: "0% 100%", ease: "back.out(3)", duration: .6, scrollTrigger: { trigger: "#contato", start: "center 70%" } });
+
+  addEventListener("load", () => ScrollTrigger.refresh());
+}
+</script>
+</body>
+</html>
